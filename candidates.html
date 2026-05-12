@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Candidate Rankings · Smart Resume Screening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c14;
+      --surface: #0f1521;
+      --card: #131c2e;
+      --border: rgba(99,179,255,0.12);
+      --accent: #3b82f6;
+      --accent2: #06d6a0;
+      --accent3: #f72585;
+      --text: #e2eaf7;
+      --muted: #6b7fa3;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob1 { width: 600px; height: 600px; background: rgba(59,130,246,0.09); top: -200px; right: -100px; }
+    .blob2 { width: 400px; height: 400px; background: rgba(6,214,160,0.06); bottom: -100px; left: -80px; }
+
+    /* ── page layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── back link ── */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 40px;
+      transition: color 0.2s, gap 0.2s;
+    }
+    .back-link:hover { color: var(--accent); gap: 12px; }
+
+    /* ── header ── */
+    .header {
+      margin-bottom: 40px;
+      animation: fadeIn 0.5s ease both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(6,214,160,0.1);
+      border: 1px solid rgba(6,214,160,0.25);
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+    .badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent2);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.4; }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e2eaf7 30%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── stats row ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.6s 0.1s ease both;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-card .value.green  { color: var(--accent2); }
+    .stat-card .value.blue   { color: var(--accent); }
+    .stat-card .value.pink   { color: #f72585; }
+
+    /* ── table wrapper ── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      animation: fadeIn 0.7s 0.2s ease both;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .refresh-btn {
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .refresh-btn:hover { background: rgba(59,130,246,0.18); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 14px 28px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      background: rgba(255,255,255,0.015);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(99,179,255,0.06);
+      transition: background 0.2s;
+      animation: rowIn 0.4s ease both;
+    }
+
+    tbody tr:hover { background: rgba(59,130,246,0.05); }
+    tbody tr:last-child { border-bottom: none; }
+
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    td {
+      padding: 18px 28px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    /* rank badge */
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .rank-1 { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+    .rank-2 { background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.25); }
+    .rank-3 { background: rgba(180,120,60,0.12); color: #cd7f32; border: 1px solid rgba(180,120,60,0.25); }
+    .rank-n { background: rgba(99,179,255,0.07); color: var(--muted); border: 1px solid var(--border); }
+
+    /* name */
+    .name-cell { font-weight: 500; color: var(--text); }
+
+    /* skills */
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    /* score */
+    .score-wrap { display: flex; align-items: center; gap: 12px; }
+
+    .score-bar-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 100px;
+      overflow: hidden;
+      min-width: 80px;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(.22,.68,0,1.2);
+    }
+
+    .score-val {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* score colour tiers */
+    .tier-high .score-bar-fill { background: linear-gradient(90deg, #06d6a0, #3b82f6); }
+    .tier-high .score-val { color: var(--accent2); }
+    .tier-mid  .score-bar-fill { background: linear-gradient(90deg, #fbbf24, #f97316); }
+    .tier-mid  .score-val { color: #fbbf24; }
+    .tier-low  .score-bar-fill { background: linear-gradient(90deg, #f72585, #7209b7); }
+    .tier-low  .score-val { color: #f87171; }
+
+    /* empty state */
+    .empty {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+    .empty p { font-size: 14px; }
+
+    /* ── footer ── */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 40px;
+      letter-spacing: 0.04em;
+    }
+    .footer span { color: var(--accent); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="page">
+
+  <a href="/" class="back-link">← Back to Upload</a>
+
+  <div class="header">
+    <div class="badge"><span class="dot"></span> Live Rankings</div>
+    <h1>Candidate Rankings</h1>
+    <p class="sub">AI-ranked candidates based on skill match percentage.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">Total Candidates</div>
+      <div class="value blue" id="stat-total">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Avg. Match Score</div>
+      <div class="value green" id="stat-avg">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Top Score</div>
+      <div class="value pink" id="stat-top">—</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <h2>All Candidates</h2>
+      <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">Rank</th>
+          <th>Candidate</th>
+          <th>Skills</th>
+          <th style="width:220px">Match Score</th>
+        </tr>
+      </thead>
+      <tbody id="candidateTable">
+        <tr><td colspan="4"><div class="empty"><span class="icon">⏳</span><p>Loading candidates…</p></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">Powered by <span>AI</span> · Resume Analysis &amp; Skill Gap Detection</div>
+
+</div>
+
+<script>
+  function scoreColor(s) {
+    if (s >= 70) return 'tier-high';
+    if (s >= 40) return 'tier-mid';
+    return 'tier-low';
+  }
+
+  function rankClass(i) {
+    return ['rank-1','rank-2','rank-3'][i] || 'rank-n';
+  }
+
+  function skillTags(raw) {
+    if (!raw) return '<span style="color:var(--muted);font-size:13px">—</span>';
+    return raw.split(/[,;]+/).map(s => s.trim()).filter(Boolean)
+      .map(s => `<span class="skill-tag">${s}</span>`).join('');
+  }
+
+  function loadData() {
+    const tbody = document.getElementById('candidateTable');
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="icon">⏳</span><p>Loading…</p></div></td></tr>`;
+
+    fetch('/candidates')
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.length) {
+          tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="icon">📭</span><p>No candidates found yet.<br>Upload a resume to get started.</p></div></td></tr>`;
+          return;
+        }
+
+        // sort by score desc
+        data.sort((a, b) => b.score - a.score);
+
+        // stats
+        const total = data.length;
+        const avg   = Math.round(data.reduce((s,c) => s + c.score, 0) / total);
+        const top   = data[0].score;
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-avg').textContent   = avg + '%';
+        document.getElementById('stat-top').textContent   = top + '%';
+
+        tbody.innerHTML = data.map((c, i) => `
+          <tr style="animation-delay:${i * 0.05}s">
+            <td><span class="rank ${rankClass(i)}">${i + 1}</span></td>
+            <td class="name-cell">${c.name || '—'}</td>
+            <td><div class="skills-wrap">${skillTags(c.skills)}</div></td>
+            <td>
+              <div class="score-wrap ${scoreColor(c.score)}">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" style="width:${c.score}%"></div>
+                </div>
+                <span class="score-val">${c.score}%</span>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      })
+      .catch(() => {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><span class="icon">⚠️</span><p>Could not load candidates.<br>Make sure the server is running.</p></div></td></tr>`;
+      });
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
+```

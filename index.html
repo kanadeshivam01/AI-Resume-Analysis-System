@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Smart Resume Screening System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c14;
+      --surface: #0f1521;
+      --card: #131c2e;
+      --border: rgba(99,179,255,0.12);
+      --accent: #3b82f6;
+      --accent2: #06d6a0;
+      --accent3: #f72585;
+      --text: #e2eaf7;
+      --muted: #6b7fa3;
+      --glow: rgba(59,130,246,0.35);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── animated grid bg ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── radial glow blobs ── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob1 { width: 500px; height: 500px; background: rgba(59,130,246,0.13); top: -150px; left: -100px; animation-delay: 0s; }
+    .blob2 { width: 400px; height: 400px; background: rgba(247,37,133,0.08); bottom: -100px; right: -80px; animation-delay: -4s; }
+    .blob3 { width: 300px; height: 300px; background: rgba(6,214,160,0.07); top: 50%; left: 55%; animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ── layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 44px;
+      box-shadow: 0 0 60px rgba(59,130,246,0.07), 0 24px 60px rgba(0,0,0,0.5);
+      animation: slideUp 0.7s cubic-bezier(.22,.68,0,1.2) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── header ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.25);
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+    .badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #e2eaf7 30%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    /* ── divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    /* ── form elements ── */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[type="text"]:focus {
+      border-color: rgba(59,130,246,0.5);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+
+    /* ── file drop ── */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed rgba(99,179,255,0.2);
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+      background: rgba(255,255,255,0.015);
+      margin: 20px 0;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.05);
+    }
+
+    .drop-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    .drop-zone p {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .drop-zone .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    #file-name {
+      font-size: 12px;
+      color: var(--accent2);
+      margin-top: 8px;
+      min-height: 16px;
+      font-weight: 500;
+    }
+
+    .formats {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .fmt-tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── buttons ── */
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+      border-radius: inherit;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(59,130,246,0.45);
+      background: #2563eb;
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      display: block;
+      text-align: center;
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      color: var(--accent2);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      border: 1.5px solid rgba(6,214,160,0.3);
+      border-radius: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(6,214,160,0.07);
+      border-color: var(--accent2);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(6,214,160,0.15);
+    }
+
+    .mb { margin-bottom: 20px; }
+
+    /* ── bottom tagline ── */
+    .tagline {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 24px;
+      letter-spacing: 0.04em;
+    }
+    .tagline span { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="page">
+  <div class="card">
+
+    <div class="badge"><span class="dot"></span> AI-Powered</div>
+
+    <h1>Smart Resume<br>Screening</h1>
+    <p class="sub">Drop a resume, define required skills — our AI ranks the best candidates in seconds.</p>
+
+    <form action="/upload" method="post" enctype="multipart/form-data">
+
+      <div class="mb">
+        <label>Required Skills</label>
+        <input type="text" name="jobDescription" placeholder="e.g. Python, Machine Learning, SQL" required>
+      </div>
+
+      <label>Resume File</label>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" name="file" id="fileInput" accept=".pdf,.doc,.docx" required>
+        <span class="drop-icon">📄</span>
+        <p>Drag & drop your resume here</p>
+        <p class="hint">or click to browse</p>
+        <div id="file-name"></div>
+        <div class="formats">
+          <span class="fmt-tag">PDF</span>
+          <span class="fmt-tag">DOC</span>
+          <span class="fmt-tag">DOCX</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">⚡ Analyse Resume</button>
+
+    </form>
+
+    <div class="divider"></div>
+
+    <a href="/candidates.html" class="btn-secondary">📊 View Candidate Rankings</a>
+
+    <p class="tagline">Powered by <span>AI</span> · Resume Analysis & Skill Gap Detection</p>
+
+  </div>
+</div>
+
+<script>
+  const input = document.getElementById('fileInput');
+  const label = document.getElementById('file-name');
+  const zone  = document.getElementById('dropZone');
+
+  input.addEventListener('change', () => {
+    label.textContent = input.files[0] ? '✓ ' + input.files[0].name : '';
+  });
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if(e.dataTransfer.files[0]) {
+      input.files = e.dataTransfer.files;
+      label.textContent = '✓ ' + e.dataTransfer.files[0].name;
+    }
+  });
+</script>
+
+</body>
+</html>
+```
